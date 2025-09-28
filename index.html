@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Lista de Tarefas</title>
+</head>
+<body>
+    <div class="container">
+        <div class="box">
+            <h2>Lista de Tarefas</h2>
+            <input type="text" placeholder="Escreva Aqui..." id="inputBx">
+            <ul id="list"></ul>
+        </div>
+    </div>
+
+    <script>
+        let inputBx = document.querySelector('#inputBx');
+        let list = document.querySelector('#list');
+
+        // Carregar tarefas salvas ao abrir a página
+        window.addEventListener("load", () => {
+            let savedTasks = JSON.parse(localStorage.getItem("tarefas")) || [];
+            savedTasks.forEach(task => {
+                addItem(task.text, task.done);
+            });
+        });
+
+        inputBx.addEventListener("keyup", function(event){
+            if(event.key == "Enter" && this.value.trim() !== ""){
+                addItem(this.value, false);
+                this.value = "";
+                saveData();
+            }
+        });
+
+        function addItem(text, done = false){
+            let listItem = document.createElement("li");
+            listItem.innerHTML = `${text}<i></i>`;
+            
+            if(done){
+                listItem.classList.add('done');
+            }
+
+            // Marcar/desmarcar tarefa como concluída
+            listItem.addEventListener("click", function(e){
+                if(e.target.tagName !== "I"){ 
+                    this.classList.toggle('done');
+                    saveData();
+                }
+            });
+
+            // Botão de remover
+            listItem.querySelector("i").addEventListener("click", function(){
+                listItem.remove();
+                saveData();
+            });
+
+            list.appendChild(listItem);
+        }
+
+        // Função para salvar no localStorage
+        function saveData(){
+            let tasks = [];
+            document.querySelectorAll("#list li").forEach(li => {
+                tasks.push({
+                    text: li.childNodes[0].textContent, 
+                    done: li.classList.contains("done")
+                });
+            });
+            localStorage.setItem("tarefas", JSON.stringify(tasks));
+        }
+    </script>
+</body>
+</html>
